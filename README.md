@@ -6,6 +6,16 @@ Animated 3D models of [HyperLoot](https://github.com/hyperloot-nft/hyperloot-ass
 
 ![All sixteen sets](docs/sets.jpg)
 
+## Try it in your browser
+
+**[Open the fitting room](https://lu134526.github.io/hyperloot-3d/)**
+
+Mix any clothes, faces, rings and weapons, or enter the number of a HyperLoot NFT to see it in 3D with all its traits. One button saves the character you see as a `.glb` file with 8 movements. In English, Thai and Japanese.
+
+![The fitting room](docs/viewer.jpg)
+
+To run it on your own computer, start `python -m http.server` in this folder and open http://localhost:8000. Opening the file with a double click does not work.
+
 ## Where to start
 
 | You use | Do this | Tested |
@@ -29,6 +39,7 @@ If you try it in Unity or Unreal, please open an issue and say how it went.
 | `models` | every piece on its own: 88 clothing files, 18 weapons, 13 things for the left hand, 26 faces, 14 eyes, 10 rings, 3 neck jewels. Best for a player who changes clothes in the game |
 | `models/wardrobe.json` | the list of all pieces and the rules for putting them together |
 | `hero.gd`, `main.gd`, `main.tscn` | the Godot example |
+| `viewer` | the fitting room, a web page that needs no server program. `nft-traits.json` holds the traits of the NFTs |
 | `tools/compose.py` | makes a finished hero from any mix you like |
 
 ## Make your own hero
@@ -77,5 +88,7 @@ The importer adds a small object called `Icosphere`. It is only Blender's shape 
 ## Licence
 
 The code and models are under the [MIT licence](LICENSE), so you may use them in games you sell. Keep the licence text with them. The original HyperLoot artwork is [CC0 1.0](https://github.com/hyperloot-nft/hyperloot-assets).
+
+The fitting room uses [three.js](https://threejs.org), also under the MIT licence. Its licence text is in `viewer/three`.
 
 Some items are based on other CC0 collections, such as Nouns, CrypToadz, Blitmap and Chain Runners. This project is not connected to any of them.

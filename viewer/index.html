@@ -1,0 +1,95 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HyperLoot 3D fitting room</title><meta name="description" content="Dress 3D HyperLoot heroes, look up an NFT by its number and save the character as a .glb file. Fan-made."><link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;height:100vh;overflow:hidden;background:#59664f;color:#f6efe0;font:15px/1.4 "Leelawadee UI","Yu Gothic UI",Meiryo,Tahoma,sans-serif}
+#view{position:fixed;inset:0 340px 0 0}canvas{display:block;touch-action:none}
+#panel{position:fixed;inset:0 0 0 auto;width:340px;overflow:auto;padding:16px;background:#2b2228}
+h2{margin:18px 0 8px;font-size:14px;font-weight:600;color:#ffc84a}
+button,select{min-height:36px;border:2px solid #5d4a55;background:#3a2f36;color:inherit;font:inherit;cursor:pointer}button:hover,select:hover{border-color:#ffc84a}button:focus-visible,select:focus-visible{outline:2px solid #fff;outline-offset:1px}button.on{border-color:#ffc84a;color:#ffc84a}:disabled{opacity:.4;pointer-events:none}
+.row{display:grid;grid-template-columns:62px 36px 1fr 36px;gap:4px;align-items:center;margin-bottom:4px}.row b{font-weight:400;color:#c9b9ae}
+select{width:100%;min-width:0;padding:0 6px;border-color:transparent;font-size:14px;text-align:center;text-align-last:center;text-overflow:ellipsis;appearance:none}option{background:#2b2228}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}#mix{width:100%;margin-top:6px}#save{width:100%;min-height:44px;border-color:#ffc84a;background:#ffc84a;color:#2b2228;font-weight:600}#save:hover{background:#ffd878}
+.note{margin:4px 0 0;font-size:13px;color:#c9b9ae}#files{margin:0;padding:0;list-style:none;font:12px/1.7 Consolas,monospace;color:#c9b9ae;overflow-wrap:anywhere}
+#busy{position:absolute;left:16px;top:16px;padding:4px 12px;background:#2b2228}#hint{position:absolute;left:16px;bottom:14px;font-size:13px;text-shadow:0 1px 2px #0008}
+#nft{display:grid;grid-template-columns:1fr auto;gap:4px}#nft input{min-width:0;min-height:36px;padding:0 10px;border:2px solid #5d4a55;background:#201920;color:inherit;font:inherit}#nft input:focus-visible{outline:2px solid #fff;outline-offset:1px}#nft button{padding:0 16px}
+#traits{display:grid;grid-template-columns:84px 1fr;gap:3px 8px;margin:10px 0 0;font-size:14px}#traits dt{color:#c9b9ae}#traits dd{margin:0;overflow-wrap:anywhere}#traits .no{color:#ff9d8a}
+@media(max-width:700px){#view{inset:0 0 52vh 0}#panel{inset:48vh 0 0 0;width:auto}}
+</style>
+<div id="view"><div id="busy"></div><div id="hint" data-t="hint"></div></div>
+<div id="panel"><div class="grid" id="langs" role="group"></div><div id="nftBox" hidden><h2 data-t="hNft"></h2><form id="nft"><input id="nftId" inputmode="numeric" autocomplete="off" maxlength="6"><button data-t="show"></button></form><p class="note" id="nftNote" role="status"></p><dl id="traits"></dl></div><h2 data-t="hSave"></h2><button id="save" data-t="save"></button><p class="note" id="saveNote" role="status"></p><h2 data-t="hSet"></h2><div id="set"></div><h2 data-t="hParts"></h2><div id="parts"></div><button id="mix" data-t="mix"></button><h2 data-t="hLook"></h2><div id="look"></div><p class="note" id="lookNote"></p><h2 data-t="hArms"></h2><div id="arms"></div><h2 data-t="hMoves"></h2><div class="grid" id="moves"></div><p class="note" id="note"></p><h2 data-t="hFiles"></h2><ul id="files"></ul><p class="note" style="margin-top:20px">Fan-made. Not an official HyperLoot project.<br><a href="https://github.com/lu134526/hyperloot-3d" style="color:#ffc84a">github.com/lu134526/hyperloot-3d</a></p></div>
+<script type="importmap">{"imports":{"three":"./three/build/three.module.js","three/addons/":"./three/examples/jsm/"}}</script>
+<script type="module">
+import * as T from 'three'; import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'; import { OrbitControls } from 'three/addons/controls/OrbitControls.js'; import { LANGS, say } from './words.js'; import { find } from './nft.js'; import { compose } from './compose.js';
+const $ = (q) => document.querySelector(q), W = await (await fetch('../models/wardrobe.json')).json(), KINDS = ['head', 'chest', 'waist', 'hands', 'feet'];
+const EXTRA = { face: 'faces', eyes: 'eyes', ring: 'rings', neck: 'necks', weapon: 'weapons', left: 'lefthand' }, NONE = { id: 'none', name: '' }, LIST = { ...Object.fromEntries(KINDS.map((k) => [k, W[k]])), ...Object.fromEntries(Object.entries(EXTRA).map(([k, f]) => [k, [NONE, ...W[f]]])) };
+const SETS = ['none', ...W.chest.map((o) => o.id).filter((id) => id !== 'none' && KINDS.every((k) => W[k].some((o) => o.id === id)))], MOVES = ['Idle', 'Walk', 'Run', 'Sit', 'Dance', 'Attack'];
+const me = { head: 'arcane', chest: 'arcane', waist: 'arcane', hands: 'arcane', feet: 'arcane', face: 'vulpes', eyes: 'blue', ring: 'gold-og', neck: 'necklace', weapon: 'shortsword', left: 'shield', move: 'Idle' }; let lang = Object.keys(LANGS).find((l) => navigator.language.startsWith(l)) || 'en'; try { const l = localStorage.getItem('lang'); if (LANGS[l]) lang = l; } catch {}
+const t = (k) => say(lang, k), item = (k) => LIST[k].find((o) => o.id === me[k]), nice = (id) => id[0].toUpperCase() + id.slice(1);
+// ---- the stage
+const r = new T.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }), scene = new T.Scene(), cam = new T.PerspectiveCamera(30, 1, .1, 60), view = $('#view'); view.prepend(r.domElement); r.setPixelRatio(Math.min(devicePixelRatio, 2)); scene.background = new T.Color('#6d7a68'); cam.position.set(2.2, 1.9, 5.6);
+const turn = new OrbitControls(cam, r.domElement); turn.target.set(0, 1.15, 0); turn.enableDamping = true; turn.enablePan = false; turn.minDistance = 2; turn.maxDistance = 12; turn.maxPolarAngle = 1.65;
+scene.add(new T.HemisphereLight('#fff', '#9a90a0', 2.4)); for (const [c, i, ...p] of [['#fff4e0', 3, -1.5, 3, 4], ['#dfe8ff', 1.6, 2, 3, -4]]) { const l = new T.DirectionalLight(c, i); l.position.set(...p); scene.add(l); }
+const floor = new T.Mesh(new T.CircleGeometry(1.5, 64), new T.MeshStandardMaterial({ color: '#59664f', roughness: 1 })); floor.rotation.x = -Math.PI / 2; floor.position.y = -.01; scene.add(floor);
+const seat = new T.Mesh(new T.BoxGeometry(.56, W.seat.height, .4).translate(0, W.seat.height / 2, -.06), new T.MeshStandardMaterial({ color: '#8a6a48', roughness: .9 })); scene.add(seat);
+const fit = () => { const w = view.clientWidth, h = view.clientHeight; r.setSize(w, h); cam.aspect = w / h; cam.fov = w / h < .8 ? 40 : 30; cam.updateProjectionMatrix(); }; addEventListener('resize', fit); fit();
+// ---- dressing, by the rules in wardrobe.json
+const files = new Map(), load = (f) => { if (!files.has(f)) { const p = new GLTFLoader().loadAsync(`../models/${f}`); p.catch(() => files.delete(f)); files.set(f, p); } return files.get(f); };
+const variant = (k) => k === 'chest' ? 'Chest' : k === 'waist' ? `Fits_${me.chest}` : k === 'head' ? item('head').variants.includes(`With_${me.waist}`) ? `With_${me.waist}` : 'Plain' : `Build_${item('chest').build}`;
+const off = (k) => k === 'eyes' && !!item('face').ownEyes, worn = () => Object.keys(EXTRA).filter((k) => me[k] !== 'none' && !off(k));
+let on = [], clock = 0, held = {}, ask = 0, busy = 'loading';
+const status = (k) => { busy = k; $('#busy').hidden = !k; $('#busy').textContent = k ? t(k) : ''; };
+async function dress() {
+  const my = ++ask, want = KINDS.map((k) => ({ k, file: item(k).file, v: variant(k) })), more = worn().map((k) => ({ k, ...item(k) })); status('loading');
+  let got, things; try { [got, things] = await Promise.all([want, more].map((l) => Promise.all(l.map((q) => load(q.file))))); } catch { if (my === ask) status('failed'); return; } if (my !== ask) return;
+  for (const p of on) { p.mixer.stopAllAction(); scene.remove(p.root); } for (const o of Object.values(held)) o.removeFromParent(); held = {};
+  on = want.map((q, i) => {
+    const g = got[i], root = g.scene.children.find((o) => o.name === q.v); if (!root) throw new Error(`${q.file}: no ${q.v}`); for (const o of g.scene.children) o.visible = o === root; g.scene.traverse((o) => { o.frustumCulled = false; });
+    scene.add(g.scene); return { k: q.k, root: g.scene, body: root, mixer: new T.AnimationMixer(root), clips: Object.fromEntries(g.animations.map((a) => [a.name, a])), tail: `__${q.v}.`, acts: {} };
+  });
+  more.forEach((q, i) => { let at; for (const p of on) p.body.traverse((o) => { if (o.name.startsWith(`${q.socket}__`)) at = o; }); if (!at) throw new Error(`${q.file}: no ${q.socket}`); held[q.k] = things[i].scene; at.add(things[i].scene); });
+  $('#files').replaceChildren(...[...want.map((q) => `${q.file.split('/')[1]} → ${q.v}`), ...more.map((q) => q.file.split('/')[1])].map((s) => Object.assign(document.createElement('li'), { textContent: s }))); status('');
+}
+const act = (p, name, over = '') => p.acts[name + over] ||= (() => { const c = p.clips[name].clone(), not = new Set(p.clips[over]?.tracks.map((q) => q.name)); c.tracks = c.tracks.filter((q) => q.name.includes(p.tail) && !not.has(q.name)); return p.mixer.clipAction(c); })();
+const free = () => ['Run', 'Sit', 'Dance'].includes(me.move);
+function pose(dt) {
+  if (!on.length) return; clock += dt; const hold = me.weapon === 'none' ? '' : item('weapon').moves, kind = hold && !free() ? `_${(me.left !== 'none' && me.move === 'Attack' && W.withLeftHand[hold]) || hold}` : ''; let name = me.move + kind, s = clock; if (me.move === 'Attack') { const n = Math.floor(clock / 1.2) % 3; name = `Attack${kind}_${n + 1}`; s = clock % 1.2; } if (held.weapon) held.weapon.visible = !free(); seat.visible = me.move === 'Sit';
+  const arm = held.left && me.move !== 'Dance' ? `Left_${item('left').moves}_${me.move}` : '';
+  for (const p of on) { const over = p.clips[arm] ? arm : '', now = [act(p, name, over), ...(over ? [act(p, over)] : [])]; for (const a of p.now || []) if (!now.includes(a)) a.stop(); for (const a of now) { if (!p.now?.includes(a)) a.reset().play(); const d = a.getClip().duration; a.time = d ? s % d : 0; } p.now = now; p.mixer.update(0); }
+}
+// ---- the buttons
+const mod = (i, n) => (i + n) % n, whole = () => KINDS.every((k) => me[k] === me.chest) ? me.chest : '';
+function step(box, key, options, now, set) { // ‹ a list ›
+  const d = document.createElement('div'), b = document.createElement('b'), s = document.createElement('select'), go = (v) => { set(v); show(); dress(); }; d.className = 'row'; s.onchange = () => go(s.value);
+  const [back, on] = [[-1, '‹', 'prev'], [1, '›', 'next']].map(([by, sign, w]) => { const q = document.createElement('button'); q.textContent = sign; q.onclick = () => { const l = options().filter((o) => o.id !== 'mixed'), i = l.findIndex((o) => o.id === now()); go(l[mod(i < 0 ? 0 : i + by, l.length)].id); }; q.say = w; return q; });
+  d.append(b, back, s, on); $(box).append(d); return () => { b.textContent = t(key); s.setAttribute('aria-label', t(key)); for (const q of [back, on]) { q.setAttribute('aria-label', `${t(key)} ${t(q.say)}`); q.disabled = off(key); } s.disabled = off(key); s.replaceChildren(...options().map((o) => new Option(o.name, o.id))); s.value = now(); };
+}
+const names = (k) => () => LIST[k].map((o) => ({ id: o.id, name: o.id === 'none' ? t(k === 'weapon' || k === 'left' ? 'empty' : 'none') : o.trait ? `${o.trait} (${nice(o.id)})` : o.name })), one = (box) => (k) => step(box, k, names(k), () => me[k], (v) => { me[k] = v; });
+const rows = [step('#set', 'set', () => [...(whole() ? [] : [{ id: 'mixed', name: t('mixed') }]), ...SETS.map((s) => ({ id: s, name: s === 'none' ? t('none') : nice(s) }))], () => whole() || 'mixed', (s) => { if (s === 'mixed') return; for (const k of KINDS) me[k] = s; const h = item('head'); me.face = h.face; me.eyes = h.eyes; me.neck = item('chest').neck || 'none'; }),
+  ...KINDS.map(one('#parts')), ...['face', 'eyes', 'ring', 'neck'].map(one('#look')), ...['weapon', 'left'].map(one('#arms'))];
+const button = (box, id, go) => { const b = document.createElement('button'); b.dataset.id = id; b.onclick = go; $(box).append(b); return b; }, mark = (box, id) => { for (const b of $(box).children) { b.classList.toggle('on', b.dataset.id === id); b.setAttribute('aria-pressed', b.dataset.id === id); } };
+for (const id of MOVES) button('#moves', id, () => { me.move = id; clock = 0; show(); }); for (const id in LANGS) { const b = button('#langs', id, () => { lang = id; try { localStorage.setItem('lang', id); } catch {} show(); }); b.textContent = LANGS[id]; b.lang = id; }
+$('#mix').onclick = () => { const any = (l) => l[Math.floor(Math.random() * l.length)].id; for (const k in LIST) me[k] = any(LIST[k].filter((o) => o.id !== 'none')); show(); dress(); };
+// ---- an NFT by its number. The list is made by nfts.py; without it the box stays hidden
+let nft = null, nfts = null; fetch('nft-traits.json').then((q) => q.ok ? q.json() : null).then((d) => { nfts = d; $('#nftBox').hidden = !d; }).catch(() => {});
+function look(id) { nft = { id, ...(find(nfts, id, LIST) || { no: true }) }; const ok = !nft.no && !nft.empty; if (ok) Object.assign(me, nft.look); show(); if (ok) dress(); }
+$('#nft').onsubmit = (e) => { e.preventDefault(); const id = $('#nftId').value.replace(/\D/g, '').replace(/^0+/, ''); if (id && nfts) look(id); };
+function showNft() {
+  $('#nftId').placeholder = t('nftId'); $('#nftId').setAttribute('aria-label', t('nftId')); const good = nft && !nft.no && !nft.empty;
+  $('#nftNote').textContent = !nft ? '' : `#${nft.id}` + (nft.no ? `: ${t('nftNo')}` : nft.empty ? `: ${t('nftEmpty')}` : Object.keys(nft.look).some((k) => me[k] !== nft.look[k]) ? `: ${t('nftChanged')}` : nft.traits.some((q) => q.missing) ? `: ${t('nftMissing')}` : '');
+  $('#traits').replaceChildren(...(good ? nft.traits : []).flatMap((q) => [Object.assign(document.createElement('dt'), { textContent: q.trait }), Object.assign(document.createElement('dd'), { textContent: q.value || '-', className: q.missing ? 'no' : '' })]));
+}
+// ---- one .glb of the character on screen
+let saved = 'saveHint'; const note = (k) => { saved = k; $('#saveNote').textContent = t(k); $('#save').disabled = k === 'saving'; };
+$('#save').onclick = async () => {
+  const look = { ...me }, same = nft?.look && Object.keys(nft.look).every((k) => look[k] === nft.look[k]), name = same ? `hyperloot-${nft.id}` : `hyperloot-${KINDS.every((k) => look[k] === look.chest) ? look.chest === 'none' ? 'plain' : look.chest : 'mix'}`, v = Object.fromEntries(KINDS.map((k) => [k, variant(k)]));
+  note('saving'); await new Promise((q) => setTimeout(q, 50));
+  try { const blob = await compose(look, LIST, W.withLeftHand, (k) => v[k]), a = document.createElement('a'); self.V.file = { name, blob }; a.href = URL.createObjectURL(blob); a.download = `${name}.glb`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); note('saved'); } catch (e) { console.error(e); note('saveFail'); }
+};
+function show() {
+  if (saved !== 'saving') saved = 'saveHint'; note(saved);
+  showNft();
+  document.documentElement.lang = lang; document.title = t('title'); $('#langs').setAttribute('aria-label', t('language')); for (const o of document.querySelectorAll('[data-t]')) o.textContent = t(o.dataset.t); rows.forEach((f) => f()); for (const b of $('#moves').children) b.textContent = t(b.dataset.id); mark('#moves', me.move); mark('#langs', lang); if (busy) status(busy);
+  $('#note').textContent = me.weapon !== 'none' && free() ? t('away') : ''; $('#lookNote').textContent = item('face').ownEyes ? t('own') : '';
+}
+show(); dress(); let last = performance.now(); r.setAnimationLoop((q) => { pose(Math.min(.1, Math.max(0, (q - last) / 1000))); last = q; turn.update(); r.render(scene, cam); });
+self.V = { look, get nft() { return nft; }, get busy() { return busy; }, me, show, dress, LIST, get on() { return on; }, get held() { return held; } };
+</script>

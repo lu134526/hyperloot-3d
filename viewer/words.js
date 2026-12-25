@@ -1,0 +1,15 @@
+// The words of the viewer in three languages. The names of the items are English in the game, so they stay English in every language.
+export const LANGS = { th: 'ไทย', en: 'English', ja: '日本語' };
+export const UI = {
+  title: ['ห้องลองชุด 3D', '3D fitting room', '3D試着室'], loading: ['กำลังโหลด…', 'Loading…', '読み込み中…'], failed: ['โหลดไฟล์ไม่ได้ ลองกดอีกครั้ง', 'Could not load a file. Try again', 'ファイルを読み込めません。もう一度お試しください'], hint: ['ลากเพื่อหมุน เลื่อนล้อเมาส์เพื่อซูม', 'Drag to turn, scroll to zoom', 'ドラッグで回転、ホイールで拡大'], language: ['ภาษา', 'Language', '言語'],
+  hSet: ['ทั้งชุด', 'Full set', 'セット'], hParts: ['สลับทีละชิ้น', 'Piece by piece', '部位ごと'], hLook: ['หน้าตาและเครื่องประดับ', 'Face and jewels', '顔とアクセサリー'], hArms: ['ของในมือ', 'In his hands', '持ち物'], hMoves: ['ท่า', 'Movements', '動き'], hFiles: ['ไฟล์ที่กำลังใช้', 'Files in use', '使用中のファイル'],
+  set: ['ชุด', 'Set', 'セット'], head: ['หัว', 'Head', '頭'], chest: ['เสื้อ', 'Chest', '胴'], waist: ['คอ/เอว', 'Waist', '首・腰'], hands: ['มือ', 'Hands', '手'], feet: ['เท้า', 'Feet', '足'], face: ['หน้า', 'Face', '顔'], eyes: ['ตา', 'Eyes', '目'], ring: ['วงแหวน', 'Ring', 'リング'], neck: ['สร้อย', 'Neck', '首飾り'], weapon: ['มือขวา', 'Right', '右手'], left: ['มือซ้าย', 'Left', '左手'],
+  hNft: ['ดู NFT ตามเลข', 'Look up an NFT', 'NFTを番号で見る'], nftId: ['เลข NFT', 'NFT number', 'NFT番号'], show: ['แสดง', 'Show', '表示'],
+  nftNo: ['ไม่มีเลขนี้ในไฟล์ trait', 'This number is not in the trait list', 'この番号はトレイト一覧にありません'], nftEmpty: ['เลขนี้ไม่มีข้อมูล trait ในไฟล์', 'The list has no traits for this number', 'この番号のトレイト情報は空です'],
+  nftMissing: ['สีแดง = ยังไม่มีโมเดล 3D ช่องนั้นเลยว่างไว้', 'Red: no 3D model yet, so that place is left empty', '赤色：3Dモデルがまだないため、空欄にしています'], nftChanged: ['เปลี่ยนชุดไปแล้ว กดแสดงเพื่อกลับไปตาม NFT', 'You changed his clothes. Press Show to go back to the NFT', '着せ替え済みです。「表示」を押すとNFTの姿に戻ります'],
+  hSave: ['สร้างไฟล์ GLB', 'Make a GLB file', 'GLBファイルを作る'], save: ['สร้างไฟล์ .glb ตัวนี้', 'Make a .glb of this character', 'このキャラクターの.glbを作る'], saving: ['กำลังสร้างไฟล์…', 'Making the file…', 'ファイルを作成中…'], saved: ['เสร็จแล้ว ไฟล์อยู่ในโฟลเดอร์ดาวน์โหลด', 'Done. Look in your downloads folder', '完成しました。ダウンロードフォルダーにあります'], saveFail: ['สร้างไฟล์ไม่ได้ ลองกดอีกครั้ง', 'Could not make the file. Try again', 'ファイルを作れません。もう一度お試しください'], saveHint: ['ได้ตัวละครที่เห็นอยู่ พร้อมท่าทุกท่าในไฟล์เดียว', 'One file with the character you see and all his movements', '表示中のキャラクターと全ての動きが1つのファイルに入ります'],
+  mixed: ['ผสม', 'Mixed', 'ミックス'], none: ['ไม่ใส่อะไร', 'Nothing', 'なし'], empty: ['ไม่ถืออะไร', 'Nothing', 'なし'], prev: ['ก่อนหน้า', 'previous', '前へ'], next: ['ถัดไป', 'next', '次へ'], mix: ['สุ่มผสมชุด', 'Random mix', 'ランダムに組み合わせ'],
+  Idle: ['ยืน', 'Stand', '立つ'], Walk: ['เดิน', 'Walk', '歩く'], Run: ['วิ่ง', 'Run', '走る'], Sit: ['นั่ง', 'Sit', '座る'], Dance: ['เต้น', 'Dance', '踊る'], Attack: ['สู้', 'Fight', '戦う'],
+  away: ['ท่านี้เก็บอาวุธไว้ก่อน', 'The weapon is put away for this movement', 'この動きでは武器をしまいます'], own: ['หน้านี้มีตาในตัวแล้ว', 'This face has eyes of its own', 'この顔には目が付いています'],
+};
+export const say = (lang, key) => UI[key][Object.keys(LANGS).indexOf(lang)];
