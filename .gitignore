@@ -1,0 +1,4 @@
+# made by Godot when the project is opened
+.godot/
+*.tmp
+__pycache__/

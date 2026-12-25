@@ -1,0 +1,1263 @@
+{
+ "about": "Load one file of each kind, put all five in the same place and play the same clip in all of them at the same time. In each file show only the one variant that \"choose\" gives.",
+ "choose": {
+  "chest": "Chest",
+  "waist": "Fits_<chest id>",
+  "head": "With_<waist id> if the file has it, otherwise Plain",
+  "hands": "Build_<build of the chest>",
+  "feet": "Build_<build of the chest>"
+ },
+ "attach": "Hang everything else on the socket it names, with no offset. Socket names end with the shown variant: FaceSocket__<variant of head> and RingSocket__<variant of head> are in the head file, NeckSocket__Fits_<chest id> in the waist file, WeaponSocket, BookSocket, LeftSocket, HangSocket and UprightSocket__Build_<build> in the hands file.",
+ "faceRule": "face and eyes of a head are only a suggestion: every face and all eyes fit every head. A face with ownEyes needs no eyes.",
+ "withLeftHand": {
+  "about": "With something in the left hand attack with the movements of another kind, they need one hand only. Idle and Walk stay as they are",
+  "Longsword": "Sword",
+  "Hammer": "Club",
+  "Staff": "Club"
+ },
+ "leftArm": "While he holds something in the left hand, play Left_<moves of the thing>_<Idle, Walk, Run, Sit or Attack> on top of the other movement, for all the bones it has (the left arm). Only the chest and hands files have these clips. Dance needs none.",
+ "seat": {
+  "height": 0.28,
+  "about": "Sit: his feet stand on the ground, so put a seat of this height (metres) under him"
+ },
+ "chest": [
+  {
+   "id": "none",
+   "name": "Nothing",
+   "file": "pieces/chest-none.glb",
+   "build": "slim",
+   "neck": null
+  },
+  {
+   "id": "leather",
+   "name": "Leather Cuirass",
+   "file": "pieces/chest-leather.glb",
+   "build": "slim",
+   "neck": "pendant"
+  },
+  {
+   "id": "obsidian",
+   "name": "Obsidian Robe",
+   "trait": "Linen Robe",
+   "file": "pieces/chest-obsidian.glb",
+   "build": "robe",
+   "neck": "pendant"
+  },
+  {
+   "id": "crimson",
+   "name": "Crimson Robe",
+   "trait": "Robe",
+   "file": "pieces/chest-crimson.glb",
+   "build": "robe",
+   "neck": "amulet"
+  },
+  {
+   "id": "divine",
+   "name": "Divine Robe",
+   "file": "pieces/chest-divine.glb",
+   "build": "robe",
+   "neck": "pendant"
+  },
+  {
+   "id": "arcane",
+   "name": "Arcane Robe",
+   "trait": "Silk Robe",
+   "file": "pieces/chest-arcane.glb",
+   "build": "robe",
+   "neck": "necklace"
+  },
+  {
+   "id": "demon",
+   "name": "Demon Husk",
+   "file": "pieces/chest-demon.glb",
+   "build": "bulk",
+   "neck": "amulet"
+  },
+  {
+   "id": "dragon",
+   "name": "Dragonskin Armor",
+   "file": "pieces/chest-dragon.glb",
+   "build": "bulk",
+   "neck": "amulet"
+  },
+  {
+   "id": "chain",
+   "name": "Chain Mail",
+   "file": "pieces/chest-chain.glb",
+   "build": "slim",
+   "neck": "necklace"
+  },
+  {
+   "id": "ornate",
+   "name": "Ornate Chestplate",
+   "file": "pieces/chest-ornate.glb",
+   "build": "slim",
+   "neck": "amulet"
+  },
+  {
+   "id": "holy",
+   "name": "Holy Chestplate",
+   "file": "pieces/chest-holy.glb",
+   "build": "slim",
+   "neck": "amulet"
+  },
+  {
+   "id": "plate",
+   "name": "Plate Mail",
+   "file": "pieces/chest-plate.glb",
+   "build": "slim",
+   "neck": "necklace"
+  },
+  {
+   "id": "ring",
+   "name": "Ring Mail",
+   "file": "pieces/chest-ring.glb",
+   "build": "slim",
+   "neck": "amulet"
+  },
+  {
+   "id": "studded",
+   "name": "Studded Leather Armor",
+   "file": "pieces/chest-studded.glb",
+   "build": "slim",
+   "neck": "amulet"
+  },
+  {
+   "id": "hard",
+   "name": "Hard Leather Armor",
+   "file": "pieces/chest-hard.glb",
+   "build": "slim",
+   "neck": "necklace"
+  },
+  {
+   "id": "royal",
+   "name": "Shirt",
+   "file": "pieces/chest-royal.glb",
+   "build": "slim",
+   "neck": "necklace"
+  },
+  {
+   "id": "wayfarer",
+   "name": "Leather Armor",
+   "file": "pieces/chest-wayfarer.glb",
+   "build": "slim",
+   "neck": "pendant"
+  }
+ ],
+ "head": [
+  {
+   "id": "none",
+   "name": "Nothing",
+   "file": "pieces/head-none.glb",
+   "variants": [
+    "Plain"
+   ],
+   "face": "aurum",
+   "eyes": "blue"
+  },
+  {
+   "id": "leather",
+   "name": "Leather Hood",
+   "file": "pieces/head-leather.glb",
+   "variants": [
+    "Plain",
+    "With_leather",
+    "With_demon",
+    "With_dragon",
+    "With_chain",
+    "With_ornate",
+    "With_holy",
+    "With_plate",
+    "With_ring",
+    "With_studded",
+    "With_hard",
+    "With_wayfarer",
+    "With_linen"
+   ],
+   "face": "aurum",
+   "eyes": "blue"
+  },
+  {
+   "id": "obsidian",
+   "name": "Obsidian Hood",
+   "trait": "Linen Hood",
+   "file": "pieces/head-obsidian.glb",
+   "variants": [
+    "Plain",
+    "With_leather",
+    "With_demon",
+    "With_dragon",
+    "With_chain",
+    "With_ornate",
+    "With_holy",
+    "With_plate",
+    "With_ring",
+    "With_studded",
+    "With_hard",
+    "With_wayfarer",
+    "With_linen"
+   ],
+   "face": "aurum",
+   "eyes": "opened"
+  },
+  {
+   "id": "crimson",
+   "name": "Crimson Hood",
+   "trait": "Hood",
+   "file": "pieces/head-crimson.glb",
+   "variants": [
+    "Plain",
+    "With_leather",
+    "With_demon",
+    "With_dragon",
+    "With_chain",
+    "With_ornate",
+    "With_holy",
+    "With_plate",
+    "With_ring",
+    "With_studded",
+    "With_hard",
+    "With_wayfarer",
+    "With_linen"
+   ],
+   "face": "vulpes",
+   "eyes": "opened"
+  },
+  {
+   "id": "divine",
+   "name": "Divine Hood",
+   "file": "pieces/head-divine.glb",
+   "variants": [
+    "Plain",
+    "With_leather",
+    "With_demon",
+    "With_dragon",
+    "With_chain",
+    "With_ornate",
+    "With_holy",
+    "With_plate",
+    "With_ring",
+    "With_studded",
+    "With_hard",
+    "With_wayfarer",
+    "With_linen"
+   ],
+   "face": "nimbus",
+   "eyes": "blue"
+  },
+  {
+   "id": "arcane",
+   "name": "Arcane Hood",
+   "trait": "Silk Hood",
+   "file": "pieces/head-arcane.glb",
+   "variants": [
+    "Plain",
+    "With_leather",
+    "With_demon",
+    "With_dragon",
+    "With_chain",
+    "With_ornate",
+    "With_holy",
+    "With_plate",
+    "With_ring",
+    "With_studded",
+    "With_hard",
+    "With_wayfarer",
+    "With_linen"
+   ],
+   "face": "midnight",
+   "eyes": "purple"
+  },
+  {
+   "id": "demon",
+   "name": "Demon Crown",
+   "file": "pieces/head-demon.glb",
+   "variants": [
+    "Plain"
+   ],
+   "face": "midnight",
+   "eyes": "red"
+  },
+  {
+   "id": "dragon",
+   "name": "Dragon's Crown",
+   "file": "pieces/head-dragon.glb",
+   "variants": [
+    "Plain"
+   ],
+   "face": "aurum",
+   "eyes": "red"
+  },
+  {
+   "id": "chain",
+   "name": "Full Helm",
+   "file": "pieces/head-chain.glb",
+   "variants": [
+    "Plain"
+   ],
+   "face": "midnight",
+   "eyes": "blue"
+  },
+  {
+   "id": "ornate",
+   "name": "Ornate Helm",
+   "file": "pieces/head-ornate.glb",
+   "variants": [
+    "Plain"
+   ],
+   "face": "aurum",
+   "eyes": "opened"
+  },
+  {
+   "id": "holy",
+   "name": "Ancient Helm",
+   "file": "pieces/head-holy.glb",
+   "variants": [
+    "Plain"
+   ],
+   "face": "nimbus",
+   "eyes": "blue"
+  },
+  {
+   "id": "plate",
+   "name": "Great Helm",
+   "file": "pieces/head-plate.glb",
+   "variants": [
+    "Plain"
+   ],
+   "face": "aurum",
+   "eyes": "blue"
+  },
+  {
+   "id": "ring",
+   "name": "Helm",
+   "file": "pieces/head-ring.glb",
+   "variants": [
+    "Plain"
+   ],
+   "face": "midnight",
+   "eyes": "blue"
+  },
+  {
+   "id": "studded",
+   "name": "War Cap",
+   "file": "pieces/head-studded.glb",
+   "variants": [
+    "Plain"
+   ],
+   "face": "vulpes",
+   "eyes": "opened"
+  },
+  {
+   "id": "hard",
+   "name": "Leather Cap",
+   "file": "pieces/head-hard.glb",
+   "variants": [
+    "Plain",
+    "With_leather",
+    "With_demon",
+    "With_dragon",
+    "With_chain",
+    "With_ornate",
+    "With_holy",
+    "With_plate",
+    "With_ring",
+    "With_studded",
+    "With_hard",
+    "With_wayfarer",
+    "With_linen"
+   ],
+   "face": "vulpes",
+   "eyes": "blue"
+  },
+  {
+   "id": "royal",
+   "name": "Crown",
+   "file": "pieces/head-royal.glb",
+   "variants": [
+    "Plain"
+   ],
+   "face": "nimbus",
+   "eyes": "purple"
+  },
+  {
+   "id": "wayfarer",
+   "name": "Cap",
+   "file": "pieces/head-wayfarer.glb",
+   "variants": [
+    "Plain"
+   ],
+   "face": "aurum",
+   "eyes": "blue"
+  }
+ ],
+ "waist": [
+  {
+   "id": "none",
+   "name": "Nothing",
+   "file": "pieces/waist-none.glb"
+  },
+  {
+   "id": "leather",
+   "name": "Leather Collar",
+   "file": "pieces/waist-leather.glb"
+  },
+  {
+   "id": "obsidian",
+   "name": "Linen Sash",
+   "file": "pieces/waist-obsidian.glb"
+  },
+  {
+   "id": "crimson",
+   "name": "Crimson Scarf",
+   "trait": "Sash",
+   "file": "pieces/waist-crimson.glb"
+  },
+  {
+   "id": "divine",
+   "name": "Brightsilk Sash",
+   "file": "pieces/waist-divine.glb"
+  },
+  {
+   "id": "arcane",
+   "name": "Arcane Scarf",
+   "trait": "Wool Sash",
+   "file": "pieces/waist-arcane.glb"
+  },
+  {
+   "id": "demon",
+   "name": "Demonhide Belt",
+   "file": "pieces/waist-demon.glb"
+  },
+  {
+   "id": "dragon",
+   "name": "Dragonskin Belt",
+   "file": "pieces/waist-dragon.glb"
+  },
+  {
+   "id": "chain",
+   "name": "Mesh Belt",
+   "file": "pieces/waist-chain.glb"
+  },
+  {
+   "id": "ornate",
+   "name": "Ornate Belt",
+   "file": "pieces/waist-ornate.glb"
+  },
+  {
+   "id": "holy",
+   "name": "War Belt",
+   "file": "pieces/waist-holy.glb"
+  },
+  {
+   "id": "plate",
+   "name": "Plated Belt",
+   "file": "pieces/waist-plate.glb"
+  },
+  {
+   "id": "ring",
+   "name": "Studded Leather Belt",
+   "file": "pieces/waist-ring.glb"
+  },
+  {
+   "id": "studded",
+   "name": "Hard Leather Belt",
+   "file": "pieces/waist-studded.glb"
+  },
+  {
+   "id": "hard",
+   "name": "Heavy Belt",
+   "file": "pieces/waist-hard.glb"
+  },
+  {
+   "id": "royal",
+   "name": "Silk Sash",
+   "file": "pieces/waist-royal.glb"
+  },
+  {
+   "id": "wayfarer",
+   "name": "Leather Belt",
+   "file": "pieces/waist-wayfarer.glb"
+  },
+  {
+   "id": "linen",
+   "name": "Strapped Sash",
+   "file": "pieces/waist-linen.glb"
+  }
+ ],
+ "hands": [
+  {
+   "id": "none",
+   "name": "Nothing",
+   "file": "pieces/hands-none.glb"
+  },
+  {
+   "id": "leather",
+   "name": "Soft Leather Gloves",
+   "file": "pieces/hands-leather.glb"
+  },
+  {
+   "id": "obsidian",
+   "name": "Obsidian Gloves",
+   "trait": "Linen Gloves",
+   "file": "pieces/hands-obsidian.glb"
+  },
+  {
+   "id": "crimson",
+   "name": "Crimson Gloves",
+   "file": "pieces/hands-crimson.glb"
+  },
+  {
+   "id": "divine",
+   "name": "Divine Gloves",
+   "file": "pieces/hands-divine.glb"
+  },
+  {
+   "id": "arcane",
+   "name": "Arcane Gloves",
+   "trait": "Silk Gloves",
+   "file": "pieces/hands-arcane.glb"
+  },
+  {
+   "id": "demon",
+   "name": "Demon's Hands",
+   "file": "pieces/hands-demon.glb"
+  },
+  {
+   "id": "dragon",
+   "name": "Dragonskin Gloves",
+   "file": "pieces/hands-dragon.glb"
+  },
+  {
+   "id": "chain",
+   "name": "Chain Gloves",
+   "file": "pieces/hands-chain.glb"
+  },
+  {
+   "id": "ornate",
+   "name": "Ornate Gauntlets",
+   "file": "pieces/hands-ornate.glb"
+  },
+  {
+   "id": "holy",
+   "name": "Holy Gauntlets",
+   "file": "pieces/hands-holy.glb"
+  },
+  {
+   "id": "plate",
+   "name": "Gauntlets",
+   "file": "pieces/hands-plate.glb"
+  },
+  {
+   "id": "ring",
+   "name": "Heavy Gloves",
+   "file": "pieces/hands-ring.glb"
+  },
+  {
+   "id": "studded",
+   "name": "Studded Leather Gloves",
+   "file": "pieces/hands-studded.glb"
+  },
+  {
+   "id": "hard",
+   "name": "Hard Leather Gloves",
+   "file": "pieces/hands-hard.glb"
+  },
+  {
+   "id": "royal",
+   "name": "Gloves",
+   "file": "pieces/hands-royal.glb"
+  },
+  {
+   "id": "wayfarer",
+   "name": "Leather Gloves",
+   "file": "pieces/hands-wayfarer.glb"
+  },
+  {
+   "id": "linen",
+   "name": "Wool Gloves",
+   "file": "pieces/hands-linen.glb"
+  }
+ ],
+ "feet": [
+  {
+   "id": "none",
+   "name": "Nothing",
+   "file": "pieces/feet-none.glb"
+  },
+  {
+   "id": "leather",
+   "name": "Soft Leather Boots",
+   "file": "pieces/feet-leather.glb"
+  },
+  {
+   "id": "obsidian",
+   "name": "Obsidian Boots",
+   "trait": "Linen Shoes",
+   "file": "pieces/feet-obsidian.glb"
+  },
+  {
+   "id": "crimson",
+   "name": "Crimson Boots",
+   "file": "pieces/feet-crimson.glb"
+  },
+  {
+   "id": "divine",
+   "name": "Divine Slippers",
+   "file": "pieces/feet-divine.glb"
+  },
+  {
+   "id": "arcane",
+   "name": "Arcane Boots",
+   "trait": "Silk Slippers",
+   "file": "pieces/feet-arcane.glb"
+  },
+  {
+   "id": "demon",
+   "name": "Demonhide Boots",
+   "file": "pieces/feet-demon.glb"
+  },
+  {
+   "id": "dragon",
+   "name": "Dragonskin Boots",
+   "file": "pieces/feet-dragon.glb"
+  },
+  {
+   "id": "chain",
+   "name": "Chain Boots",
+   "file": "pieces/feet-chain.glb"
+  },
+  {
+   "id": "ornate",
+   "name": "Ornate Greaves",
+   "file": "pieces/feet-ornate.glb"
+  },
+  {
+   "id": "holy",
+   "name": "Holy Greaves",
+   "file": "pieces/feet-holy.glb"
+  },
+  {
+   "id": "plate",
+   "name": "Greaves",
+   "file": "pieces/feet-plate.glb"
+  },
+  {
+   "id": "ring",
+   "name": "Heavy Boots",
+   "file": "pieces/feet-ring.glb"
+  },
+  {
+   "id": "studded",
+   "name": "Studded Leather Boots",
+   "file": "pieces/feet-studded.glb"
+  },
+  {
+   "id": "hard",
+   "name": "Hard Leather Boots",
+   "file": "pieces/feet-hard.glb"
+  },
+  {
+   "id": "royal",
+   "name": "Shoes",
+   "file": "pieces/feet-royal.glb"
+  },
+  {
+   "id": "wayfarer",
+   "name": "Leather Boots",
+   "file": "pieces/feet-wayfarer.glb"
+  },
+  {
+   "id": "linen",
+   "name": "Wool Shoes",
+   "file": "pieces/feet-linen.glb"
+  }
+ ],
+ "weapons": [
+  {
+   "id": "shortsword",
+   "name": "Short Sword",
+   "file": "weapons/weapon-shortsword.glb",
+   "socket": "WeaponSocket",
+   "moves": "Sword"
+  },
+  {
+   "id": "falchion",
+   "name": "Falchion",
+   "file": "weapons/weapon-falchion.glb",
+   "socket": "WeaponSocket",
+   "moves": "Sword"
+  },
+  {
+   "id": "scimitar",
+   "name": "Scimitar",
+   "file": "weapons/weapon-scimitar.glb",
+   "socket": "WeaponSocket",
+   "moves": "Sword"
+  },
+  {
+   "id": "longsword",
+   "name": "Long Sword",
+   "file": "weapons/weapon-longsword.glb",
+   "socket": "WeaponSocket",
+   "moves": "Longsword"
+  },
+  {
+   "id": "katana",
+   "name": "Katana",
+   "file": "weapons/weapon-katana.glb",
+   "socket": "WeaponSocket",
+   "moves": "Longsword"
+  },
+  {
+   "id": "club",
+   "name": "Club",
+   "file": "weapons/weapon-club.glb",
+   "socket": "WeaponSocket",
+   "moves": "Club"
+  },
+  {
+   "id": "quarterstaff",
+   "name": "Quarterstaff",
+   "file": "weapons/weapon-quarterstaff.glb",
+   "socket": "WeaponSocket",
+   "moves": "Staff"
+  },
+  {
+   "id": "mace",
+   "name": "Mace",
+   "file": "weapons/weapon-mace.glb",
+   "socket": "WeaponSocket",
+   "moves": "Club"
+  },
+  {
+   "id": "maul",
+   "name": "Maul",
+   "file": "weapons/weapon-maul.glb",
+   "socket": "WeaponSocket",
+   "moves": "Hammer"
+  },
+  {
+   "id": "warhammer",
+   "name": "Warhammer",
+   "file": "weapons/weapon-warhammer.glb",
+   "socket": "WeaponSocket",
+   "moves": "Hammer"
+  },
+  {
+   "id": "wand",
+   "name": "Wand",
+   "file": "weapons/weapon-wand.glb",
+   "socket": "WeaponSocket",
+   "moves": "Wand"
+  },
+  {
+   "id": "bonewand",
+   "name": "Bone Wand",
+   "file": "weapons/weapon-bonewand.glb",
+   "socket": "WeaponSocket",
+   "moves": "Wand"
+  },
+  {
+   "id": "ghostwand",
+   "name": "Ghost Wand",
+   "file": "weapons/weapon-ghostwand.glb",
+   "socket": "WeaponSocket",
+   "moves": "Wand"
+  },
+  {
+   "id": "gravewand",
+   "name": "Grave Wand",
+   "file": "weapons/weapon-gravewand.glb",
+   "socket": "WeaponSocket",
+   "moves": "Wand"
+  },
+  {
+   "id": "book",
+   "name": "Book",
+   "file": "weapons/weapon-book.glb",
+   "socket": "BookSocket",
+   "moves": "Book"
+  },
+  {
+   "id": "tome",
+   "name": "Tome",
+   "file": "weapons/weapon-tome.glb",
+   "socket": "BookSocket",
+   "moves": "Book"
+  },
+  {
+   "id": "chronicle",
+   "name": "Chronicle",
+   "file": "weapons/weapon-chronicle.glb",
+   "socket": "BookSocket",
+   "moves": "Book"
+  },
+  {
+   "id": "grimoire",
+   "name": "Grimoire",
+   "file": "weapons/weapon-grimoire.glb",
+   "socket": "BookSocket",
+   "moves": "Book"
+  }
+ ],
+ "faces": [
+  {
+   "id": "aurum",
+   "name": "Aurum",
+   "file": "faces/face-aurum.glb",
+   "socket": "FaceSocket"
+  },
+  {
+   "id": "nimbus",
+   "name": "Nimbus",
+   "file": "faces/face-nimbus.glb",
+   "socket": "FaceSocket"
+  },
+  {
+   "id": "midnight",
+   "name": "Midnight",
+   "file": "faces/face-midnight.glb",
+   "socket": "FaceSocket"
+  },
+  {
+   "id": "vulpes",
+   "name": "Vulpes",
+   "file": "faces/face-vulpes.glb",
+   "socket": "FaceSocket"
+  },
+  {
+   "id": "apollo",
+   "name": "Apollo",
+   "file": "faces/face-apollo.glb",
+   "socket": "FaceSocket"
+  },
+  {
+   "id": "mithril",
+   "name": "Mithril",
+   "file": "faces/face-mithril.glb",
+   "socket": "FaceSocket"
+  },
+  {
+   "id": "polaris",
+   "name": "Polaris",
+   "file": "faces/face-polaris.glb",
+   "socket": "FaceSocket"
+  },
+  {
+   "id": "sacred-moss",
+   "name": "Sacred Moss",
+   "file": "faces/face-sacred-moss.glb",
+   "socket": "FaceSocket"
+  },
+  {
+   "id": "phantom",
+   "name": "Phantom",
+   "file": "faces/face-phantom.glb",
+   "socket": "FaceSocket"
+  },
+  {
+   "id": "undying",
+   "name": "Undying",
+   "file": "faces/face-undying.glb",
+   "socket": "FaceSocket"
+  },
+  {
+   "id": "bubblegum",
+   "name": "Bubblegum",
+   "file": "faces/face-bubblegum.glb",
+   "socket": "FaceSocket"
+  },
+  {
+   "id": "ancient-wyvern",
+   "name": "Ancient Wyvern",
+   "file": "faces/face-ancient-wyvern.glb",
+   "socket": "FaceSocket"
+  },
+  {
+   "id": "eternal",
+   "name": "Eternal",
+   "file": "faces/face-eternal.glb",
+   "socket": "FaceSocket"
+  },
+  {
+   "id": "manta",
+   "name": "Manta",
+   "file": "faces/face-manta.glb",
+   "socket": "FaceSocket"
+  },
+  {
+   "id": "timeless",
+   "name": "Timeless",
+   "file": "faces/face-timeless.glb",
+   "socket": "FaceSocket"
+  },
+  {
+   "id": "vision",
+   "name": "Vision",
+   "file": "faces/face-vision.glb",
+   "socket": "FaceSocket"
+  },
+  {
+   "id": "cryptoadz-green",
+   "name": "CrypToadz Green",
+   "file": "faces/face-cryptoadz-green.glb",
+   "socket": "FaceSocket"
+  },
+  {
+   "id": "noun-pineapple",
+   "name": "Noun Pineapple",
+   "file": "faces/face-noun-pineapple.glb",
+   "socket": "FaceSocket"
+  },
+  {
+   "id": "blitmap-logo",
+   "name": "Blitmap Logo",
+   "file": "faces/face-blitmap-logo.glb",
+   "socket": "FaceSocket"
+  },
+  {
+   "id": "blitmap-totally",
+   "name": "Blitmap Totally",
+   "ownEyes": true,
+   "file": "faces/face-blitmap-totally.glb",
+   "socket": "FaceSocket"
+  },
+  {
+   "id": "blitmap-say-what",
+   "name": "Blitmap Say What",
+   "ownEyes": true,
+   "file": "faces/face-blitmap-say-what.glb",
+   "socket": "FaceSocket"
+  },
+  {
+   "id": "chain-runner-skull-blue",
+   "name": "Chain Runner Skull Blue",
+   "ownEyes": true,
+   "file": "faces/face-chain-runner-skull-blue.glb",
+   "socket": "FaceSocket"
+  },
+  {
+   "id": "chain-runner-skull-gold",
+   "name": "Chain Runner Skull Gold",
+   "ownEyes": true,
+   "file": "faces/face-chain-runner-skull-gold.glb",
+   "socket": "FaceSocket"
+  },
+  {
+   "id": "chain-runner-mask",
+   "name": "Chain Runner Mask",
+   "ownEyes": true,
+   "file": "faces/face-chain-runner-mask.glb",
+   "socket": "FaceSocket"
+  },
+  {
+   "id": "chain-runner-robot",
+   "name": "Chain Runner Robot",
+   "ownEyes": true,
+   "file": "faces/face-chain-runner-robot.glb",
+   "socket": "FaceSocket"
+  },
+  {
+   "id": "chain-runner-alien",
+   "name": "Chain Runner Alien",
+   "ownEyes": true,
+   "file": "faces/face-chain-runner-alien.glb",
+   "socket": "FaceSocket"
+  }
+ ],
+ "eyes": [
+  {
+   "id": "opened",
+   "name": "Opened",
+   "file": "eyes/eye-opened.glb",
+   "socket": "FaceSocket"
+  },
+  {
+   "id": "blue",
+   "name": "Blue",
+   "file": "eyes/eye-blue.glb",
+   "socket": "FaceSocket"
+  },
+  {
+   "id": "purple",
+   "name": "Purple",
+   "file": "eyes/eye-purple.glb",
+   "socket": "FaceSocket"
+  },
+  {
+   "id": "red",
+   "name": "Red",
+   "file": "eyes/eye-red.glb",
+   "socket": "FaceSocket"
+  },
+  {
+   "id": "closed",
+   "name": "Closed",
+   "file": "eyes/eye-closed.glb",
+   "socket": "FaceSocket"
+  },
+  {
+   "id": "bored",
+   "name": "Bored",
+   "file": "eyes/eye-bored.glb",
+   "socket": "FaceSocket"
+  },
+  {
+   "id": "sloth",
+   "name": "Sloth",
+   "file": "eyes/eye-sloth.glb",
+   "socket": "FaceSocket"
+  },
+  {
+   "id": "hmph",
+   "name": "Hmph",
+   "file": "eyes/eye-hmph.glb",
+   "socket": "FaceSocket"
+  },
+  {
+   "id": "x-x",
+   "name": "X.X",
+   "file": "eyes/eye-x-x.glb",
+   "socket": "FaceSocket"
+  },
+  {
+   "id": "0-0",
+   "name": "0..0",
+   "file": "eyes/eye-0-0.glb",
+   "socket": "FaceSocket"
+  },
+  {
+   "id": "blue-noun-glasses",
+   "name": "Blue Noun Glasses",
+   "file": "eyes/eye-blue-noun-glasses.glb",
+   "socket": "FaceSocket"
+  },
+  {
+   "id": "red-noun-glasses",
+   "name": "Red Noun Glasses",
+   "file": "eyes/eye-red-noun-glasses.glb",
+   "socket": "FaceSocket"
+  },
+  {
+   "id": "green-noun-glasses",
+   "name": "Green Noun Glasses",
+   "file": "eyes/eye-green-noun-glasses.glb",
+   "socket": "FaceSocket"
+  },
+  {
+   "id": "3d-noun-glasses",
+   "name": "3D Noun Glasses",
+   "file": "eyes/eye-3d-noun-glasses.glb",
+   "socket": "FaceSocket"
+  }
+ ],
+ "rings": [
+  {
+   "id": "gold-og",
+   "name": "Gold Ring OG",
+   "file": "rings/ring-gold-og.glb",
+   "socket": "RingSocket"
+  },
+  {
+   "id": "gold",
+   "name": "Gold Ring",
+   "file": "rings/ring-gold.glb",
+   "socket": "RingSocket"
+  },
+  {
+   "id": "silver-og",
+   "name": "Silver Ring OG",
+   "file": "rings/ring-silver-og.glb",
+   "socket": "RingSocket"
+  },
+  {
+   "id": "silver",
+   "name": "Silver Ring",
+   "file": "rings/ring-silver.glb",
+   "socket": "RingSocket"
+  },
+  {
+   "id": "bronze-og",
+   "name": "Bronze Ring OG",
+   "file": "rings/ring-bronze-og.glb",
+   "socket": "RingSocket"
+  },
+  {
+   "id": "bronze",
+   "name": "Bronze Ring",
+   "file": "rings/ring-bronze.glb",
+   "socket": "RingSocket"
+  },
+  {
+   "id": "platinum-og",
+   "name": "Platinum Ring OG",
+   "file": "rings/ring-platinum-og.glb",
+   "socket": "RingSocket"
+  },
+  {
+   "id": "platinum",
+   "name": "Platinum Ring",
+   "file": "rings/ring-platinum.glb",
+   "socket": "RingSocket"
+  },
+  {
+   "id": "titanium-og",
+   "name": "Titanium Ring OG",
+   "file": "rings/ring-titanium-og.glb",
+   "socket": "RingSocket"
+  },
+  {
+   "id": "titanium",
+   "name": "Titanium Ring",
+   "file": "rings/ring-titanium.glb",
+   "socket": "RingSocket"
+  }
+ ],
+ "necks": [
+  {
+   "id": "amulet",
+   "name": "Amulet",
+   "file": "necks/neck-amulet.glb",
+   "socket": "NeckSocket"
+  },
+  {
+   "id": "necklace",
+   "name": "Necklace",
+   "file": "necks/neck-necklace.glb",
+   "socket": "NeckSocket"
+  },
+  {
+   "id": "pendant",
+   "name": "Pendant",
+   "file": "necks/neck-pendant.glb",
+   "socket": "NeckSocket"
+  }
+ ],
+ "lefthand": [
+  {
+   "id": "shield",
+   "name": "Shield",
+   "socket": "UprightSocket",
+   "moves": "Shield",
+   "file": "lefthand/left-shield.glb"
+  },
+  {
+   "id": "pan",
+   "name": "Pan",
+   "socket": "LeftSocket",
+   "moves": "Up",
+   "file": "lefthand/left-pan.glb"
+  },
+  {
+   "id": "marshmallow",
+   "name": "Marshmallow",
+   "socket": "LeftSocket",
+   "moves": "Up",
+   "file": "lefthand/left-marshmallow.glb"
+  },
+  {
+   "id": "carrot",
+   "name": "Carrot",
+   "socket": "HangSocket",
+   "moves": "Hang",
+   "file": "lefthand/left-carrot.glb"
+  },
+  {
+   "id": "computer",
+   "name": "Computer",
+   "socket": "HangSocket",
+   "moves": "Hang",
+   "file": "lefthand/left-computer.glb"
+  },
+  {
+   "id": "blitmap-rose",
+   "name": "Blitmap Rose",
+   "socket": "LeftSocket",
+   "moves": "Up",
+   "file": "lefthand/left-blitmap-rose.glb"
+  },
+  {
+   "id": "blitmap-teddy",
+   "name": "Blitmap Teddy",
+   "socket": "HangSocket",
+   "moves": "Hang",
+   "file": "lefthand/left-blitmap-teddy.glb"
+  },
+  {
+   "id": "blitmap-amai-gato",
+   "name": "Blitmap Amai Gato",
+   "socket": "HangSocket",
+   "moves": "Hang",
+   "file": "lefthand/left-blitmap-amai-gato.glb"
+  },
+  {
+   "id": "blitmap-eye-caffeinate",
+   "name": "Blitmap Eye Caffeinate",
+   "socket": "HangSocket",
+   "moves": "Hang",
+   "file": "lefthand/left-blitmap-eye-caffeinate.glb"
+  },
+  {
+   "id": "blitmap-mana-communion",
+   "name": "Blitmap Mana Communion",
+   "socket": "HangSocket",
+   "moves": "Hang",
+   "file": "lefthand/left-blitmap-mana-communion.glb"
+  },
+  {
+   "id": "blitmap-mana-drink-me",
+   "name": "Blitmap Mana Drink Me",
+   "socket": "HangSocket",
+   "moves": "Hang",
+   "file": "lefthand/left-blitmap-mana-drink-me.glb"
+  },
+  {
+   "id": "cryptoadz-vibe",
+   "name": "CrypToadz Vibe",
+   "socket": "UprightSocket",
+   "moves": "Perch",
+   "file": "lefthand/left-cryptoadz-vibe.glb"
+  },
+  {
+   "id": "noun-159",
+   "name": "Noun 159",
+   "socket": "UprightSocket",
+   "moves": "Perch",
+   "file": "lefthand/left-noun-159.glb"
+  }
+ ],
+ "clips": {
+  "leftArm": [
+   "Left_<moves>_Idle",
+   "Left_<moves>_Walk",
+   "Left_<moves>_Run",
+   "Left_<moves>_Sit",
+   "Left_<moves>_Attack"
+  ],
+  "any": [
+   "Idle",
+   "Walk",
+   "Run",
+   "Sit",
+   "Dance",
+   "Attack_1",
+   "Attack_2",
+   "Attack_3"
+  ],
+  "withWeapon": [
+   "Idle_<moves>",
+   "Walk_<moves>",
+   "Attack_<moves>_1",
+   "Attack_<moves>_2",
+   "Attack_<moves>_3"
+  ],
+  "loop": [
+   "Idle",
+   "Walk",
+   "Run",
+   "Sit",
+   "Dance"
+  ]
+ }
+}
