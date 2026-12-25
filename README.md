@@ -23,7 +23,7 @@ To run it on your own computer, start `python -m http.server` in this folder and
 | **Godot 4.8** | Import `project.godot` from this folder and press Play. You can walk about and change everything he wears | Yes, on Windows |
 | **Unity** | Use a file from `characters`, or the script for changing clothes. See [unity/README.md](unity/README.md) | **Not yet** |
 | **Unreal Engine 5** | Use a file from `characters`. See [unreal/README.md](unreal/README.md) | **Not yet** |
-| **Blender 5.3** | File > Import > glTF 2.0, and choose a file from `characters`. See [Blender](#blender) | Yes, on Windows |
+| **Blender 5.3** | File > Import > glTF 2.0, and choose a file from `characters`, or from `remix` to edit the clothes. See [Remix the clothes](#remix-the-clothes) | Yes, on Windows |
 | **three.js or anything else** | Load a file from `characters` | All 20 load and move in three.js |
 
 If you try it in Unity or Unreal, please open an issue and say how it went.
@@ -36,6 +36,7 @@ If you try it in Unity or Unreal, please open an issue and say how it went.
 |---|---|
 | `characters` | 16 finished heroes, one for each set, with one skeleton and 43 movements. Best for a hero who keeps his clothes on |
 | `characters/armed` | 4 examples who hold something, with 8 movements made for it |
+| `remix` | the 16 sets again, with every piece a separate object. Best for changing colours and shapes in Blender. `body` is the hero without clothes, and `wool-extras` has the Strapped Sash, Wool Gloves and Wool Shoes, which belong to no set |
 | `models` | every piece on its own: 88 clothing files, 18 weapons, 13 things for the left hand, 26 faces, 14 eyes, 10 rings, 3 neck jewels. Best for a player who changes clothes in the game |
 | `models/wardrobe.json` | the list of all pieces and the rules for putting them together |
 | `hero.gd`, `main.gd`, `main.tscn` | the Godot example |
@@ -54,6 +55,19 @@ python tools/compose.py --chest divine --head royal --face polaris --eyes blue -
 `python tools/compose.py --list chest` shows the names you can use. It works for `chest`, `waist`, `head`, `hands`, `feet`, `face`, `eyes`, `ring`, `neck`, `weapon` and `left`.
 
 The movements already fit what he holds: a hero with a maul and a shield rests the maul on his shoulder and carries the shield in front of him.
+
+## Remix the clothes
+
+Import a file from `remix` into Blender. `Head`, `Chest`, `Waist`, `Hands`, `Feet`, `Face`, `Eyes`, `Ring` and `Neck` are separate objects on one skeleton, so you can hide, delete, reshape or recolour one and leave the rest alone. What goes round the neck or over the shoulders is part of `Waist`.
+
+![Left: Plate with the Royal crown. Right: the same file after changes in Blender](docs/remix.jpg)
+
+- **Mix sets first, then edit.** The pieces are cut to fit each other, so let the script put them together: `python tools/compose.py --set plate --head royal --split --out remix.glb`
+- **Colour:** every piece has materials of its own. Plain ones, such as `Chest PauldronRim`, have a Base Color to change. The others use a picture, which you can paint in Texture Paint.
+- **Pictures can be shared** by pieces of the same set. To paint only one piece, first click the number next to the picture's name in its material to make a copy.
+- **Shape:** move or sculpt the points that are there and they keep following the skeleton. New points need weights: use Weight Paint, or Data Transfer from the old shape.
+- **Save:** File > Export > glTF 2.0. The skeleton and all 8 movements stay in the file.
+- **On another character:** the clothes are made for this body. For another one you have to refit the shape and weight it to that skeleton.
 
 ## Movements
 

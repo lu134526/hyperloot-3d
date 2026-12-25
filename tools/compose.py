@@ -7,11 +7,13 @@ Needs Python 3.9 or newer and nothing else.
   python tools/compose.py --set plate --weapon maul --left shield --out knight.glb
   python tools/compose.py --chest divine --head royal --face polaris --eyes blue --out queen.glb
   python tools/compose.py --set dragon --moves all --out dragon.glb
+  python tools/compose.py --chest plate --head royal --split --out remix.glb
   python tools/compose.py --list head
 
 --moves used   (default) Idle, Walk, Run, Sit, Dance, Attack_1..3, made for the weapon and the thing in the left hand.
                The weapon shrinks out of sight in Run, Sit and Dance.
 --moves all    every movement for every kind of weapon. Attach weapons yourself to the bone WeaponSocket or BookSocket.
+--split        for editing: head, chest, waist, hands, feet and the rest stay separate objects with materials of their own.
 """
 import argparse, hashlib, json, math, struct, sys
 from array import array
@@ -72,7 +74,8 @@ def close(a, b, by):
 
 
 class Character:
-    def __init__(self):
+    def __init__(self, split=False):
+        self.split = split
         self.bones, self.index = [], {}  # each bone: name, parent, node, world, moves {clip: {path: (times, values)}}
         self.buffer, self.views, self.accessors, self.seen = bytearray(), [], [], {}
         self.materials, self.textures, self.images, self.samplers, self.extensions = [], [], [], [], set()
@@ -144,8 +147,10 @@ class Character:
             items.append(x)
         return items.index(x)
 
-    def material(self, glb, i):
+    def material(self, glb, i, part=""):
         j, m = glb.j, json.loads(json.dumps(glb.j["materials"][i]))
+        if part:  # so a new colour on one piece leaves the others alone
+            m["name"] = f"{part} {m.get('name', i)}"
 
         def fix(o):
             for k, v in o.items():
@@ -185,7 +190,7 @@ class Character:
                         out.extend(q)
                     d[name] = out
                 d["JOINTS_0"], d["WEIGHTS_0"] = array("H", [bone, 0, 0, 0] * n), array("f", [1, 0, 0, 0] * n)
-            q = {"attributes": {}, "material": self.material(glb, p["material"])}
+            q = {"attributes": {}, "material": self.material(glb, p["material"], part if self.split else "")}
             shade = glb.j["accessors"][p["attributes"]["COLOR_0"]]["type"] if "COLOR_0" in d else None
             for k, kind in (("POSITION", "VEC3"), ("NORMAL", "VEC3"), ("TEXCOORD_0", "VEC2"), ("COLOR_0", shade), ("JOINTS_0", "VEC4"), ("WEIGHTS_0", "VEC4")):
                 if k in d:
@@ -207,7 +212,7 @@ class Character:
                 bind = glb.read(skin["inverseBindMatrices"])
                 for k, b in enumerate(joints):  # the merged skeleton must stand exactly as this piece was made
                     assert close(bind[k * 16:k * 16 + 16], invert(self.bones[b]["world"]), 1e-3), (path.name, self.bones[b]["name"])
-                self.add_mesh("Character", glb, n["mesh"], joints)
+                self.add_mesh(kind.capitalize() if self.split else "Character", glb, n["mesh"], joints)
 
     def add_extra(self, part, path, socket):
         glb = Glb(path)
@@ -284,7 +289,7 @@ class Character:
         path.write_bytes(struct.pack("<4sIIII", b"glTF", 2, 28 + len(text) + len(self.buffer), len(text), 0x4E4F534A) + text + struct.pack("<II", len(self.buffer), 0x004E4942) + self.buffer)
 
 
-def compose(look, out, moves="used"):
+def compose(look, out, moves="used", split=False):
     w = json.loads((MODELS / "wardrobe.json").read_text(encoding="utf-8"))
 
     def item(kind, id):
@@ -297,14 +302,14 @@ def compose(look, out, moves="used"):
         look[k] = look.get(k) or default
     variants = {"chest": "Chest", "hands": "Build_" + chest["build"], "feet": "Build_" + chest["build"], "waist": "Fits_" + look["chest"],
                 "head": "With_" + look["waist"] if "With_" + look["waist"] in head["variants"] else "Plain"}
-    c = Character()
+    c = Character(split)
     for k in PIECES:
         c.add_piece(MODELS / item(k, look[k])["file"], k, variants[k])
     for k in EXTRAS:
         if look[k] == "none" or (k == "eyes" and look["face"] != "none" and item("face", look["face"]).get("ownEyes")):
             continue
         it = item(k, look[k])
-        c.add_extra({"weapon": "Weapon", "left": "LeftHand"}.get(k, "Character"), MODELS / it["file"], it["socket"])
+        c.add_extra({"weapon": "Weapon", "left": "LeftHand"}.get(k, k.capitalize() if split else "Character"), MODELS / it["file"], it["socket"])
     if moves == "all":
         made = {clip: c.movement(clip) for clip in c.clips if not clip.startswith("Left_")}
     else:
@@ -327,6 +332,7 @@ def main():
     for k in PIECES + list(EXTRAS):
         p.add_argument("--" + k)
     p.add_argument("--moves", choices=["used", "all"], default="used")
+    p.add_argument("--split", action="store_true", help="keep every piece a separate object, for editing")
     p.add_argument("--out", default="character.glb")
     p.add_argument("--list", choices=PIECES + list(EXTRAS), help="show the ids of one kind")
     a = vars(p.parse_args())
@@ -339,7 +345,7 @@ def main():
     if a["set"] != "none" and look["chest"] == "none" and not a["chest"]:
         sys.exit(f"There is no set '{a['set']}'. See: python tools/compose.py --list chest")
     look.update({k: a[k] for k in EXTRAS})
-    c, made = compose(look, a["out"], a["moves"])
+    c, made = compose(look, a["out"], a["moves"], a["split"])
     print(f"{a['out']}: {Path(a['out']).stat().st_size / 1e6:.1f} MB, {len(c.bones)} bones, {len(made)} movements")
 
 
