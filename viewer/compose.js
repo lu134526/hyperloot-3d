@@ -1,3 +1,5 @@
+import * as T from 'three';
+import {chainGrip,handleRadius} from './grip.js?v=grip1';
 // Makes one .glb of the character on screen: one skeleton, with the movements that fit what he holds. The same work as tools/compose.py, but in the browser.
 const PIECES = ['chest', 'hands', 'feet', 'waist', 'head'], EXTRAS = ['face', 'eyes', 'ring', 'neck', 'weapon', 'left'], PATHS = ['translation', 'rotation', 'scale'];
 const SIZE = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4, MAT4: 16 }, KIND = { 5121: Uint8Array, 5123: Uint16Array, 5125: Uint32Array, 5126: Float32Array }, CODE = new Map(Object.entries(KIND).map(([k, v]) => [v, +k]));
@@ -75,6 +77,7 @@ class Character {
       }
       const q = { attributes: {}, material: this.material(glb, p.material) }, shade = d.COLOR_0 && glb.j.accessors[p.attributes.COLOR_0].type;
       for (const [k, kind] of [['POSITION', 'VEC3'], ['NORMAL', 'VEC3'], ['TEXCOORD_0', 'VEC2'], ['COLOR_0', shade], ['JOINTS_0', 'VEC4'], ['WEIGHTS_0', 'VEC4']]) if (d[k]) q.attributes[k] = this.store(d[k], kind, 34962, k === 'POSITION');
+      if(joints && glb.j.materials[p.material].name==='Cuff')this.cuff={d,q,indices:glb.read(p.indices)};
       if ('indices' in p) q.indices = this.store(glb.read(p.indices), 'SCALAR', 34963); if (!this.meshes.has(part)) this.meshes.set(part, []); this.meshes.get(part).push(q);
     }
   }
@@ -117,11 +120,166 @@ class Character {
 }
 // look: the id of every piece and thing. list: the lists of wardrobe.json by kind. variant(kind): which body of the file
 export async function compose(look, list, withLeftHand, variant) {
-  const item = (k) => list[k].find((o) => o.id === look[k]), get = async (f) => { const q = await fetch(`../models/${f}`); if (!q.ok) throw new Error(f); return new Glb(await q.arrayBuffer()); }, extras = EXTRAS.filter((k) => look[k] !== 'none' && !(k === 'eyes' && item('face').ownEyes));
+  const item = (k) => list[k].find((o) => o.id === look[k]), get = async (f) => { const q = await fetch(`../models/${f}?v=grip1`); if (!q.ok) throw new Error(f); return new Glb(await q.arrayBuffer()); }, extras = EXTRAS.filter((k) => look[k] !== 'none' && !(k === 'eyes' && item('face').ownEyes));
   const files = await Promise.all([...PIECES, ...extras].map((k) => get(item(k).file))), c = new Character();
   PIECES.forEach((k, i) => c.addPiece(files[i], k, variant(k))); extras.forEach((k, i) => c.addExtra({ weapon: 'Weapon', left: 'LeftHand' }[k] || 'Character', files[PIECES.length + i], item(k).socket));
   const hold = look.weapon === 'none' ? '' : item('weapon').moves, arm = look.left === 'none' ? '' : item('left').moves, hit = (arm && withLeftHand[hold]) || hold, made = {};
   for (const name of ['Idle', 'Walk', 'Run', 'Sit', 'Dance']) { const away = ['Run', 'Sit', 'Dance'].includes(name); made[name] = c.movement(name + (away || !hold ? '' : `_${hold}`), arm && name !== 'Dance' ? `Left_${arm}_${name}` : '', away, !!hold); }
   for (const n of [1, 2, 3]) made[`Attack_${n}`] = c.movement(`Attack${hit ? `_${hit}` : ''}_${n}`, arm ? `Left_${arm}_Attack` : '', false, !!hold);
+  bakeHands(c,made,look,hold,arm?item('left').socket:null);
   return c.save(made);
+}
+// Evaluate the same hand solver on a private skeleton, never the live viewer.
+function bakeHands(c, made, look, hold, socket) {
+ const nodes=c.bones.map(b=>{
+   const o=new T.Bone(); o.name=b.name;
+   new T.Matrix4().fromArray(place(b.node)).decompose(o.position,o.quaternion,o.scale);
+   return o;
+ });
+ const bone=Object.fromEntries(nodes.map(o=>[o.name,o]));
+ c.bones.forEach((b,i)=>{if(b.parent!=null)nodes[b.parent].add(nodes[i]);});
+ const src=new T.Skeleton(nodes.slice(),c.bones.map(b=>new T.Matrix4().fromArray(invert(b.world))));
+ if(!c.cuff)throw Error('Missing glove mesh');
+ const {d,q,indices}=c.cuff;
+ const geo=new T.BufferGeometry();
+ geo.setIndex(new T.BufferAttribute(indices,1));
+ for(const [key,k,n] of [['position','POSITION',3],['skinIndex','JOINTS_0',4],['skinWeight','WEIGHTS_0',4]])
+   geo.setAttribute(key,new T.BufferAttribute(d[k],n));
+ const skin={geometry:geo,material:{name:'Cuff'},skeleton:src,bindMatrix:new T.Matrix4()};
+ const rig=chainGrip({bone,skins:[skin]});
+ if(!rig||rig.joints.length!==28)throw Error('Unsupported glove topology');
+ const glove={rig,bone},on=[{leftBones:bone}],me={...look},held={};
+ let clock=0;
+ const free=()=>['Run','Sit','Dance'].includes(me.move);
+ const leftFit={
+ pan:[.022,[.698,.698,.16],[0,0,0]],
+ marshmallow:[.014,[.666,.723,.183],[0,-.002,0]],
+ 'blitmap-rose':[.024,[.698,.698,.16],[0,0,0]],
+ shield:[.018,[.96,.11,.23],[.008,.163,.046]]
+};
+// Restore sampled tracks even when the mixer skips a constant keyframe.
+const armRest=new Map();
+function restoreArm(){
+ for(const [joint,q] of armRest)joint.quaternion.copy(q);
+ armRest.clear();
+}
+const inward=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),Math.PI);
+const guardLift=new T.Quaternion().setFromEuler(new T.Euler(-.39,-.54,0,"YXZ"));
+const shieldBasis=new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(
+ new T.Vector3(.8251,.13055,-.54969),new T.Vector3(-.09737,.99124,.08927),
+ new T.Vector3(.55653,-.02013,.83058))).invert();
+const shieldUpright=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,0,1),.185).multiply(shieldBasis);
+function poseLeft(shield){
+ for(const part of on){
+  if(!part.leftBones){
+   part.leftBones={};
+   part.body.traverse(o=>{if(o.isBone)part.leftBones[o.name.split('__')[0]]=o});
+  }
+  const b=part.leftBones;
+  for(const key of shield?['ShoulderL','ElbowL']:['HandL']){
+   const joint=b[key];if(!joint)continue;
+   armRest.set(joint,joint.quaternion.clone());
+   if(key==='ShoulderL')joint.quaternion.premultiply(guardLift);
+   else if(key==='ElbowL')joint.rotateX(.53);
+   else joint.quaternion.multiply(inward);
+  }
+ }
+}
+function alignProp(fit){
+ const prop=held.left,socket=prop.parent;
+ const axis=new T.Vector3(...fit[1]).normalize().applyQuaternion(socket.quaternion);
+ const target=new T.Vector3(Math.sign(axis.x)||1,0,0);
+ const inv=socket.quaternion.clone().invert();
+ prop.quaternion.copy(inv).multiply(new T.Quaternion().setFromUnitVectors(axis,target)).multiply(socket.quaternion);
+ if(prop.userData.leftId==='shield'){
+  // The alpha silhouette is rotated inside the rectangular shield mesh.
+  // Align the visible tip with the crest and anchor the upper strap.
+  const body=glove.bone.Body;
+  const local=socket.getWorldQuaternion(new T.Quaternion()).invert();
+  const forward=body.getWorldDirection(new T.Vector3());
+  prop.quaternion.copy(local).multiply(new T.Quaternion().setFromAxisAngle(
+   new T.Vector3(0,1,0),Math.atan2(forward.x,forward.z))).multiply(shieldUpright);
+ }else prop.quaternion.premultiply(inv.clone().multiply(inward).multiply(socket.quaternion));
+ prop.position.set(0,-.119,.043).sub(socket.position).applyQuaternion(inv)
+  .sub(new T.Vector3(...fit[2]).applyQuaternion(prop.quaternion));
+}
+function updateHands(dt,hold){
+ const {bone,rig}=glove;
+ const fit=held.left&&me.move!=='Dance'&&leftFit[held.left.userData.leftId];
+ if(fit){
+  poseLeft(held.left.userData.leftId==='shield');
+  alignProp(fit);
+ }
+ if(!rig)return;
+ rig.enable(true);
+ const rightGrip=!!handleRadius[me.weapon]&&!free();
+ const two=rightGrip&&me.left==='none'&&['Longsword','Hammer','Staff'].includes(hold);
+ for(const side of ['L']){
+  const hand=bone['Hand'+side],q=hand.quaternion;
+  const twist=new T.Quaternion(0,q.y,0,q.w).normalize();
+  const bend=q.angleTo(twist),limit=side==='L'&&!two?.38:.67;
+  if(bend>limit && me.left==='none'){
+   const old=q.clone();
+   armRest.set(hand,old);
+   q.slerp(twist,1-limit/bend);
+   const delta=q.clone().invert().multiply(old);
+   bone.chainFit[side]=delta;
+  }else bone.chainFit[side]=null;
+ }
+ rig.update(dt,(two||fit)?1:0,me.move==='Attack'?'atk':'idle',clock,fit?fit[0]:0,rightGrip);
+}
+
+ if(socket){
+   held.left=new T.Object3D();held.left.userData.leftId=look.left;
+   bone[socket].add(held.left);
+ }
+ rig.enable(true);
+ for(const [attr,key] of [['skinIndex','JOINTS_0'],['skinWeight','WEIGHTS_0']])
+   q.attributes[key]=c.store(skin.geometry.attributes[attr].array,'VEC4',34962);
+ const first=nodes.length;
+ for(const {bone:o} of rig.joints){
+   const parent=nodes.indexOf(o.parent);
+   if(parent<0)throw Error('Unknown joint parent');
+   const node={translation:o.position.toArray()};
+   c.bones.push({name:o.name,parent,node,world:mul(c.bones[parent].world,place(node)),moves:{}});
+   nodes.push(o);
+ }
+ const rest=nodes.slice(0,first).map(o=>[o.position.clone(),o.quaternion.clone(),o.scale.clone()]);
+ const keys={translation:'position',rotation:'quaternion',scale:'scale'};
+ for(const [name,tracks] of Object.entries(made)){
+   me.move=name.split('_')[0];
+   rig.equip(handleRadius[me.weapon]);rig.enable(true);
+   const duration=Math.max(...tracks.map(a=>a[2].at(-1)));
+   const steps=Math.ceil(duration*30),times=Float32Array.from({length:steps+1},(_,i)=>duration*i/steps);
+   const samples=tracks.map(([i,p,t,v])=>{
+     const Interp=p==='rotation'?T.QuaternionLinearInterpolant:T.LinearInterpolant;
+     return [nodes[i][keys[p]],new Interp(t,v,v.length/t.length)];
+   });
+   const baked=[];
+   function capture(o,p){
+     const i=nodes.indexOf(o);
+     const old=tracks.findIndex(a=>a[0]===i&&a[1]===p);
+     if(old>=0)tracks.splice(old,1);
+     const values=new Float32Array(times.length*(p==='rotation'?4:3));
+     tracks.push([i,p,times,values]);baked.push([o[ keys[p] ],values]);
+   }
+   for(const {bone:o,root} of rig.joints){capture(o,'rotation');if(root)capture(o,'translation');}
+   for(const key of ['HandL','ElbowL','ShoulderL'])capture(bone[key],'rotation');
+   if(socket)for(const p of ['translation','rotation','scale'])capture(bone[socket],p);
+   for(let f=0;f<times.length;f++){
+     clock=times[f];armRest.clear();
+     rest.forEach(([p,q,s],i)=>{nodes[i].position.copy(p);nodes[i].quaternion.copy(q);nodes[i].scale.copy(s);});
+     for(const [o,s] of samples)o.fromArray(s.evaluate(clock));
+     updateHands(f?1/30:1,hold);
+     if(socket){
+       const o=bone[socket];
+       if(me.move==='Dance')o.scale.setScalar(.001);
+       else if(leftFit[me.left]){
+         o.position.add(held.left.position.clone().applyQuaternion(o.quaternion));
+         o.quaternion.multiply(held.left.quaternion);
+       }
+     }
+     for(const [o,v] of baked)o.toArray(v,f*(o.isQuaternion?4:3));
+   }
+ }
 }

@@ -114,6 +114,6 @@ The 16 standalone GLBs in [characters](characters/) contain 28 finger joints and
 
 Attach the matching weapon from [models/weapons](models/weapons/) to WeaponSocket with an identity local transform. Play the matching animation, for example Idle__longsword, Walk__longsword or Attack_1__longsword. Attack_2 and Attack_3 use the same double-underscore suffix. Hide or detach the weapon for Dance, Run and Sit.
 
-Supported suffixes: longsword, katana, shortsword, falchion, scimitar, mace, club, maul, warhammer, quarterstaff, wand, ghostwand, bonewand, gravewand. Other weapons can use the original generic clips. These poses do not include live IK for custom handles. The separate armed examples and modular viewer are unchanged.
+Supported suffixes: longsword, katana, shortsword, falchion, scimitar, mace, club, maul, warhammer, quarterstaff, wand, ghostwand, bonewand, gravewand. Other weapons can use the original generic clips. These poses do not include live IK for custom handles. The armed examples are unchanged. The [web viewer](https://lu134526.github.io/hyperloot-3d/viewer/) exports a customized GLB with eight clips, 28 animated finger joints and the equipped items. Select the outfit and weapons before exporting. The 113-clip sets above are separate downloads.
 
 Finger rig adapted from Handcraft. See [license and attribution](characters/Grip-license.txt).

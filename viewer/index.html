@@ -18,7 +18,97 @@ select{width:100%;min-width:0;padding:0 6px;border-color:transparent;font-size:1
 <div id="panel"><div class="grid" id="langs" role="group"></div><div id="nftBox" hidden><h2 data-t="hNft"></h2><form id="nft"><input id="nftId" inputmode="numeric" autocomplete="off" maxlength="6"><button data-t="show"></button></form><p class="note" id="nftNote" role="status"></p><dl id="traits"></dl></div><h2 data-t="hSave"></h2><button id="save" data-t="save"></button><p class="note" id="saveNote" role="status"></p><h2 data-t="hSet"></h2><div id="set"></div><h2 data-t="hParts"></h2><div id="parts"></div><button id="mix" data-t="mix"></button><h2 data-t="hLook"></h2><div id="look"></div><p class="note" id="lookNote"></p><h2 data-t="hArms"></h2><div id="arms"></div><h2 data-t="hMoves"></h2><div class="grid" id="moves"></div><p class="note" id="note"></p><h2 data-t="hFiles"></h2><ul id="files"></ul><p class="note" style="margin-top:20px">Fan-made. Not an official HyperLoot project.<br><a href="https://github.com/lu134526/hyperloot-3d" style="color:#ffc84a">github.com/lu134526/hyperloot-3d</a></p></div>
 <script type="importmap">{"imports":{"three":"./three/build/three.module.js","three/addons/":"./three/examples/jsm/"}}</script>
 <script type="module">
-import * as T from 'three'; import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'; import { OrbitControls } from 'three/addons/controls/OrbitControls.js'; import { LANGS, say } from './words.js'; import { find } from './nft.js'; import { compose } from './compose.js';
+import {chainGrip,handleRadius} from './grip.js?v=grip1';
+const grips=new WeakMap();
+let glove;
+function prepareHands(root){
+ if(!grips.has(root)){
+  const bone={},skins=[];
+  root.traverse(o=>{if(o.isSkinnedMesh)skins.push(o);if(o.isBone)bone[o.name.split('__')[0]]=o});
+  grips.set(root,{bone,rig:chainGrip({bone,skins})});
+ }
+ glove=grips.get(root);
+ glove.rig?.equip(handleRadius[me.weapon]);
+}
+// Local centreline of each prop, measured in its own GLB coordinates.
+const leftFit={
+ pan:[.022,[.698,.698,.16],[0,0,0]],
+ marshmallow:[.014,[.666,.723,.183],[0,-.002,0]],
+ 'blitmap-rose':[.024,[.698,.698,.16],[0,0,0]],
+ shield:[.018,[.96,.11,.23],[.008,.163,.046]]
+};
+// Restore sampled tracks even when the mixer skips a constant keyframe.
+const armRest=new Map();
+function restoreArm(){
+ for(const [joint,q] of armRest)joint.quaternion.copy(q);
+ armRest.clear();
+}
+const inward=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),Math.PI);
+const guardLift=new T.Quaternion().setFromEuler(new T.Euler(-.39,-.54,0,"YXZ"));
+const shieldBasis=new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(
+ new T.Vector3(.8251,.13055,-.54969),new T.Vector3(-.09737,.99124,.08927),
+ new T.Vector3(.55653,-.02013,.83058))).invert();
+const shieldUpright=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,0,1),.185).multiply(shieldBasis);
+function poseLeft(shield){
+ for(const part of on){
+  if(!part.leftBones){
+   part.leftBones={};
+   part.body.traverse(o=>{if(o.isBone)part.leftBones[o.name.split('__')[0]]=o});
+  }
+  const b=part.leftBones;
+  for(const key of shield?['ShoulderL','ElbowL']:['HandL']){
+   const joint=b[key];if(!joint)continue;
+   armRest.set(joint,joint.quaternion.clone());
+   if(key==='ShoulderL')joint.quaternion.premultiply(guardLift);
+   else if(key==='ElbowL')joint.rotateX(.53);
+   else joint.quaternion.multiply(inward);
+  }
+ }
+}
+function alignProp(fit){
+ const prop=held.left,socket=prop.parent;
+ const axis=new T.Vector3(...fit[1]).normalize().applyQuaternion(socket.quaternion);
+ const target=new T.Vector3(Math.sign(axis.x)||1,0,0);
+ const inv=socket.quaternion.clone().invert();
+ prop.quaternion.copy(inv).multiply(new T.Quaternion().setFromUnitVectors(axis,target)).multiply(socket.quaternion);
+ if(prop.userData.leftId==='shield'){
+  // The alpha silhouette is rotated inside the rectangular shield mesh.
+  // Align the visible tip with the crest and anchor the upper strap.
+  const body=glove.bone.Body;
+  const local=socket.getWorldQuaternion(new T.Quaternion()).invert();
+  const forward=body.getWorldDirection(new T.Vector3());
+  prop.quaternion.copy(local).multiply(new T.Quaternion().setFromAxisAngle(
+   new T.Vector3(0,1,0),Math.atan2(forward.x,forward.z))).multiply(shieldUpright);
+ }else prop.quaternion.premultiply(inv.clone().multiply(inward).multiply(socket.quaternion));
+ prop.position.set(0,-.119,.043).sub(socket.position).applyQuaternion(inv)
+  .sub(new T.Vector3(...fit[2]).applyQuaternion(prop.quaternion));
+}
+function updateHands(dt,hold){
+ const {bone,rig}=glove;
+ const fit=held.left&&me.move!=='Dance'&&leftFit[held.left.userData.leftId];
+ if(fit){
+  poseLeft(held.left.userData.leftId==='shield');
+  alignProp(fit);
+ }
+ if(!rig)return;
+ rig.enable(true);
+ const rightGrip=!!handleRadius[me.weapon]&&!free();
+ const two=rightGrip&&me.left==='none'&&['Longsword','Hammer','Staff'].includes(hold);
+ for(const side of ['L']){
+  const hand=bone['Hand'+side],q=hand.quaternion;
+  const twist=new T.Quaternion(0,q.y,0,q.w).normalize();
+  const bend=q.angleTo(twist),limit=side==='L'&&!two?.38:.67;
+  if(bend>limit && me.left==='none'){
+   const old=q.clone();
+   armRest.set(hand,old);
+   q.slerp(twist,1-limit/bend);
+   const delta=q.clone().invert().multiply(old);
+   bone.chainFit[side]=delta;
+  }else bone.chainFit[side]=null;
+ }
+ rig.update(dt,(two||fit)?1:0,me.move==='Attack'?'atk':'idle',clock,fit?fit[0]:0,rightGrip);
+}
+import * as T from 'three'; import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'; import { OrbitControls } from 'three/addons/controls/OrbitControls.js'; import { LANGS, say } from './words.js'; import { find } from './nft.js'; import { compose } from './compose.js?v=grip1';
 const $ = (q) => document.querySelector(q), W = await (await fetch('../models/wardrobe.json')).json(), KINDS = ['head', 'chest', 'waist', 'hands', 'feet'];
 const EXTRA = { face: 'faces', eyes: 'eyes', ring: 'rings', neck: 'necks', weapon: 'weapons', left: 'lefthand' }, NONE = { id: 'none', name: '' }, LIST = { ...Object.fromEntries(KINDS.map((k) => [k, W[k]])), ...Object.fromEntries(Object.entries(EXTRA).map(([k, f]) => [k, [NONE, ...W[f]]])) };
 const SETS = ['none', ...W.chest.map((o) => o.id).filter((id) => id !== 'none' && KINDS.every((k) => W[k].some((o) => o.id === id)))], MOVES = ['Idle', 'Walk', 'Run', 'Sit', 'Dance', 'Attack'];
@@ -32,7 +122,7 @@ const floor = new T.Mesh(new T.CircleGeometry(1.5, 64), new T.MeshStandardMateri
 const seat = new T.Mesh(new T.BoxGeometry(.56, W.seat.height, .4).translate(0, W.seat.height / 2, -.06), new T.MeshStandardMaterial({ color: '#8a6a48', roughness: .9 })); scene.add(seat);
 const fit = () => { const w = view.clientWidth, h = view.clientHeight; r.setSize(w, h); cam.aspect = w / h; cam.fov = w / h < .8 ? 40 : 30; cam.updateProjectionMatrix(); }; addEventListener('resize', fit); fit();
 // ---- dressing, by the rules in wardrobe.json
-const files = new Map(), load = (f) => { if (!files.has(f)) { const p = new GLTFLoader().loadAsync(`../models/${f}`); p.catch(() => files.delete(f)); files.set(f, p); } return files.get(f); };
+const files = new Map(), load = (f) => { if (!files.has(f)) { const p = new GLTFLoader().loadAsync(`../models/${f}?v=grip1`); p.catch(() => files.delete(f)); files.set(f, p); } return files.get(f); };
 const variant = (k) => k === 'chest' ? 'Chest' : k === 'waist' ? `Fits_${me.chest}` : k === 'head' ? item('head').variants.includes(`With_${me.waist}`) ? `With_${me.waist}` : 'Plain' : `Build_${item('chest').build}`;
 const off = (k) => k === 'eyes' && !!item('face').ownEyes, worn = () => Object.keys(EXTRA).filter((k) => me[k] !== 'none' && !off(k));
 let on = [], clock = 0, held = {}, ask = 0, busy = 'loading';
@@ -40,20 +130,26 @@ const status = (k) => { busy = k; $('#busy').hidden = !k; $('#busy').textContent
 async function dress() {
   const my = ++ask, want = KINDS.map((k) => ({ k, file: item(k).file, v: variant(k) })), more = worn().map((k) => ({ k, ...item(k) })); status('loading');
   let got, things; try { [got, things] = await Promise.all([want, more].map((l) => Promise.all(l.map((q) => load(q.file))))); } catch { if (my === ask) status('failed'); return; } if (my !== ask) return;
+  restoreArm();
+  glove?.rig?.enable(false);
   for (const p of on) { p.mixer.stopAllAction(); scene.remove(p.root); } for (const o of Object.values(held)) o.removeFromParent(); held = {};
   on = want.map((q, i) => {
     const g = got[i], root = g.scene.children.find((o) => o.name === q.v); if (!root) throw new Error(`${q.file}: no ${q.v}`); for (const o of g.scene.children) o.visible = o === root; g.scene.traverse((o) => { o.frustumCulled = false; });
     scene.add(g.scene); return { k: q.k, root: g.scene, body: root, mixer: new T.AnimationMixer(root), clips: Object.fromEntries(g.animations.map((a) => [a.name, a])), tail: `__${q.v}.`, acts: {} };
   });
-  more.forEach((q, i) => { let at; for (const p of on) p.body.traverse((o) => { if (o.name.startsWith(`${q.socket}__`)) at = o; }); if (!at) throw new Error(`${q.file}: no ${q.socket}`); held[q.k] = things[i].scene; at.add(things[i].scene); });
+  prepareHands(on.find(p=>p.k==='hands').body);
+  more.forEach((q, i) => { let at; for (const p of on) p.body.traverse((o) => { if (o.name.startsWith(`${q.socket}__`)) at = o; }); if (!at) throw new Error(`${q.file}: no ${q.socket}`); held[q.k] = things[i].scene; if(q.k==='left')held.left.userData.leftId=q.id; at.add(things[i].scene); });
   $('#files').replaceChildren(...[...want.map((q) => `${q.file.split('/')[1]} → ${q.v}`), ...more.map((q) => q.file.split('/')[1])].map((s) => Object.assign(document.createElement('li'), { textContent: s }))); status('');
 }
 const act = (p, name, over = '') => p.acts[name + over] ||= (() => { const c = p.clips[name].clone(), not = new Set(p.clips[over]?.tracks.map((q) => q.name)); c.tracks = c.tracks.filter((q) => q.name.includes(p.tail) && !not.has(q.name)); return p.mixer.clipAction(c); })();
 const free = () => ['Run', 'Sit', 'Dance'].includes(me.move);
 function pose(dt) {
-  if (!on.length) return; clock += dt; const hold = me.weapon === 'none' ? '' : item('weapon').moves, kind = hold && !free() ? `_${(me.left !== 'none' && me.move === 'Attack' && W.withLeftHand[hold]) || hold}` : ''; let name = me.move + kind, s = clock; if (me.move === 'Attack') { const n = Math.floor(clock / 1.2) % 3; name = `Attack${kind}_${n + 1}`; s = clock % 1.2; } if (held.weapon) held.weapon.visible = !free(); seat.visible = me.move === 'Sit';
-  const arm = held.left && me.move !== 'Dance' ? `Left_${item('left').moves}_${me.move}` : '';
+  if (!on.length || busy) return;
+  restoreArm(); clock += dt; let hold = me.weapon === 'none' ? '' : item('weapon').moves; const kind = hold && !free() && me.move !== 'Dance' ? `_${(me.left !== 'none' && me.move === 'Attack' && W.withLeftHand[hold]) || hold}` : ''; let name = me.move + kind, s = clock; if (me.move === 'Attack') { const n = Math.floor(clock / 1.2) % 3; name = `Attack${kind}_${n + 1}`; s = clock % 1.2; } if (held.weapon) held.weapon.visible = !!hold && !free(); seat.visible = me.move === 'Sit';
+  if(held.left) held.left.visible=me.move!=='Dance';
+  const arm = held.left && me.move!=='Dance' ? `Left_${item('left').moves}_${me.move === 'Dance' ? 'Idle' : me.move}` : '';
   for (const p of on) { const over = p.clips[arm] ? arm : '', now = [act(p, name, over), ...(over ? [act(p, over)] : [])]; for (const a of p.now || []) if (!now.includes(a)) a.stop(); for (const a of now) { if (!p.now?.includes(a)) a.reset().play(); const d = a.getClip().duration; a.time = d ? s % d : 0; } p.now = now; p.mixer.update(0); }
+  updateHands(dt,hold);
 }
 // ---- the buttons
 const mod = (i, n) => (i + n) % n, whole = () => KINDS.every((k) => me[k] === me.chest) ? me.chest : '';
